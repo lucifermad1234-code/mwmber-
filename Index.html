@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Member Withdrawal</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{background:#000;color:#e5e5e5;font-family:'Poppins',sans-serif; touch-action: manipulation;}
+.hidden{display:none}
+.card{background:#0d0d0d;border:1px solid #1a1a1a; box-shadow:0 0 15px rgba(255,255,255,0.03)}
+.btn{background:linear-gradient(135deg,#262626,#171717); border:1px solid #333; box-shadow:0 4px 15px rgba(0,0,0,0.5)}
+.btn:hover{border-color:#555; transform:translateY(-2px)}
+.btn-red{background:linear-gradient(135deg,#450a0a,#7f1d1d); border:1px solid #991b1b}
+.btn-green{background:linear-gradient(135deg,#052e16,#14532d); border:1px solid #166534}
+.btn-yellow{background:linear-gradient(135deg,#713f12,#854d0e); border:1px solid #a16207}
+.btn-whatsapp{background:linear-gradient(135deg,#075e54,#128c7e); border:1px solid #25d366}
+.btn:active{transform:scale(0.96)}
+.sidebar-btn{width:100%;padding:15px;text-align:left;border-radius:14px;margin-bottom:10px;font-weight:600;cursor:pointer; transition:all 0.2s}
+.sidebar-btn:hover{background:#111;border-left:4px solid #525252}
+.active-tab{background:#111;border-left:4px solid #a3a3a3;color:#ffffff}
+input, select, textarea{background:#050505;border:1px solid #222;color:#e5e5e5; border-radius:12px}
+input:focus, select:focus{border-color:#525252; outline:none; box-shadow:0 0 0 3px rgba(82,82,82,0.2)}
+.sidebar{border-right:1px solid #1a1a1a; background:#000; display:flex; flex-direction:column; justify-content:space-between}
+.glow-text{text-shadow:0 0 15px rgba(255,255,255,0.1)}
+.badge{animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.5}}
+img.qr{width:100%; max-width:220px; margin:10px auto; border-radius:16px; border:2px solid #333}
+@media (max-width: 768px) {
+.sidebar{position:fixed;z-index:50;width:85%;height:100%;left:-100%;transition:0.3s; background:#000}
+.sidebar.open{left:0}
+.overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.95);z-index:40;display:none}
+.overlay.show{display:block}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen" class="flex items-center justify-center min-h-screen p-4 bg-gradient-to-br from-black via-[#050505] to-black">
+  <div class="card p-8 rounded-3xl w-full max-w-sm shadow-2xl border-[#1a1a1a]">
+    <h1 class="text-4xl font-extrabold text-center mb-2 text-white glow-text">Member Withdrawal</h1>
+    <p class="text-center text-gray-500 mb-6">Black Edition v6.9.3</p>
+    <input id="accessKey" type="password" placeholder="🔑 Enter Access Key" class="w-full p-4 rounded-xl mb-4">
+    <button onclick="login()" class="btn w-full p-4 rounded-xl font-bold text-white text-lg mb-4">LOGIN</button>
+    <p id="loginError" class="text-red-500 text-sm mb-4 text-center"></p>
+    <div class="border-t border-[#1a1a1a] pt-4">
+      <p class="text-xs text-gray-500 text-center mb-3">Need Help? Contact Admin</p>
+      <div class="grid grid-cols-2 gap-3">
+        <button onclick="openWhatsApp('8582992469')" class="btn-whatsapp p-3 rounded-xl text-sm font-semibold">📱 8582992469</button>
+        <button onclick="openWhatsApp('9382941062')" class="btn-whatsapp p-3 rounded-xl text-sm font-semibold">📱 9382941062</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="hidden">
+  <div class="flex justify-between items-center p-4 border-b border-[#1a1a1a] bg-[#000]">
+    <button onclick="toggleSidebar()" class="md:hidden text-3xl text-gray-400">☰</button>
+    <h1 class="text-2xl font-extrabold text-white glow-text">Member Withdrawal</h1>
+    <div class="text-right">
+      <p id="userInfo" class="text-sm"></p>
+    </div>
+  </div>
+
+  <div class="flex">
+    <div id="overlay" onclick="toggleSidebar()" class="overlay"></div>
+
+    <div id="sidebar" class="sidebar w-72 min-h-screen p-5 md:relative">
+      <div>
+        <div class="flex justify-between items-start mb-6 pb-4 border-b border-[#1a1a1a]">
+          <div id="sidebarBalance"></div>
+          <button onclick="toggleSidebar()" class="text-2xl text-gray-500 hover:text-white md:hidden">✕</button>
+        </div>
+
+        <div>
+          <button id="tab1" onclick="showTab('userSubmit')" class="sidebar-btn">💸 Submit Withdrawal</button>
+          <button id="tab7" onclick="showTab('requestMoney')" class="sidebar-btn">🙏 Request Money <span id="reqBadge" class="hidden badge text-xs bg-red-600 px-2 py-1 rounded-full">NEW</span></button>
+          <button id="tab2" onclick="showTab('myHistory')" class="sidebar-btn">📜 My Withdrawal History</button>
+          <button id="tab3" onclick="showTab('publicList')" class="sidebar-btn">📢 Public Withdrawal List</button>
+          <button id="btn8" onclick="showTab('allRequests')" class="sidebar-btn hidden">📥 Money Requests <span id="adminReqBadge" class="hidden badge text-xs bg-red-600 px-2 py-1 rounded-full"></span></button>
+          <button id="btn3" onclick="showTab('allMembers')" class="sidebar-btn hidden">📊 All Members Withdrawal</button>
+          <button id="btn4" onclick="showTab('membersHistory')" class="sidebar-btn hidden">👥 Members Hisab</button>
+          <button id="btn5" onclick="showTab('createUser')" class="sidebar-btn hidden">➕ Add Member</button> <!-- CREATE MEMBER -->
+          <button id="btn6" onclick="showTab('settings')" class="sidebar-btn hidden">⚙️ Settings</button>
+        </div>
+      </div>
+
+      <!-- LOGOUT FIXED BOTTOM -->
+      <div class="pt-4 border-t border-[#1a1a1a]">
+        <p class="text-xs text-gray-500 mb-2">Contact Admin</p>
+        <button onclick="openWhatsApp('8582992469')" class="btn-whatsapp w-full p-3 rounded-xl mb-2 text-sm font-semibold">📱 8582992469</button>
+        <button onclick="openWhatsApp('9382941062')" class="btn-whatsapp w-full p-3 rounded-xl mb-2 text-sm font-semibold">📱 9382941062</button>
+        <button onclick="logout()" class="btn-red w-full p-3 rounded-xl font-bold text-white">🚪 Logout</button> <!-- LOGOUT -->
+      </div>
+    </div>
+
+    <div class="flex-1 p-5 md:p-8 overflow-y-auto">
+      <div id="tabContent"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const ADMIN_KEY = "samiul@007";
+const ADMIN_WHATSAPP = ["8582992469","9382941062"];
+let MEMBERS = JSON.parse(localStorage.getItem('mw_members_v693')) || {};
+let PAYMENTS = JSON.parse(localStorage.getItem('mw_withdrawals_v693')) || [];
+let REQUESTS = JSON.parse(localStorage.getItem('mw_requests_v693')) || [];
+let SETTINGS = JSON.parse(localStorage.getItem('mw_settings_v693')) || {commission: 15, adminBalance: 10000};
+let currentUser = "";
+let isAdmin = false;
+let uploadedQR = "";
+
+function saveData(){
+    localStorage.setItem('mw_members_v693', JSON.stringify(MEMBERS));
+    localStorage.setItem('mw_withdrawals_v693', JSON.stringify(PAYMENTS));
+    localStorage.setItem('mw_requests_v693', JSON.stringify(REQUESTS));
+    localStorage.setItem('mw_settings_v693', JSON.stringify(SETTINGS));
+}
+
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('show');
+}
+
+function setActive(tabId){
+  document.querySelectorAll('.sidebar-btn').forEach(b=>b.classList.remove('active-tab'));
+  if(document.getElementById(tabId)) document.getElementById(tabId).classList.add('active-tab');
+}
+
+function openWhatsApp(number, message="Hello Admin, I need help regarding Member Withdrawal Panel"){
+    let msg = encodeURIComponent(message);
+    window.open(`https://wa.me/91${number}?text=${msg}`, '_blank');
+}
+
+function updateSidebarBalance(){
+    let html = '';
+    if(isAdmin){
+        let totalPaid = PAYMENTS.reduce((sum,p)=>sum+parseInt(p.amount||0),0);
+        let totalBalance = Object.keys(MEMBERS).reduce((sum,key)=>sum+(MEMBERS[key].balance||0),0);
+        let pendingReq = REQUESTS.filter(r=>r.status==='pending').length;
+        html = `<p class="text-xs text-gray-500">Admin Panel</p><p class="text-sm">Admin Bal: <span class="text-green-400 font-bold">₹${SETTINGS.adminBalance}</span></p><p class="text-sm">Total Paid: <span class="text-white font-bold">₹${totalPaid}</span></p><p class="text-sm">Member Bal: <span class="text-white font-bold">₹${totalBalance}</span></p>${pendingReq>0? `<p class="text-sm text-yellow-400">Pending Req: ${pendingReq}</p>` : ''}`;
+        if(document.getElementById('adminReqBadge')){
+            document.getElementById('adminReqBadge').innerText = pendingReq;
+            document.getElementById('adminReqBadge').classList.toggle('hidden', pendingReq===0);
+        }
+    } else {
+        let balance = MEMBERS[currentUser]?.balance || 0;
+        let name = MEMBERS[currentUser]?.displayName || currentUser;
+        let myReq = REQUESTS.filter(r=>r.memberKey===currentUser && r.status==='pending').length;
+        html = `<p class="text-sm text-gray-500">${name}</p><p class="text-xl font-bold text-white">₹${balance}</p>${myReq>0? `<p class="text-xs text-yellow-400">1 Pending Request</p>` : ''}`;
+        if(document.getElementById('reqBadge')){
+            document.getElementById('reqBadge').classList.toggle('hidden', myReq===0);
+        }
+    }
+    document.getElementById('sidebarBalance').innerHTML = html;
+}
+
+function login(){
+    let key = document.getElementById('accessKey').value.trim();
+    document.getElementById('loginError').innerText = '';
+    if(key === ADMIN_KEY){
+        isAdmin = true; currentUser = "ADMIN";
+        openDashboard();
+    } else if(MEMBERS[key]){
+        isAdmin = false; currentUser = key;
+        openDashboard();
+    } else {
+        document.getElementById('loginError').innerText = '❌ Invalid Access Key';
+    }
+}
+
+function openDashboard(){
+    document.getElementById('loginScreen').classList.add('hidden');
+    document.getElementById('dashboard').classList.remove('hidden');
+    if(isAdmin){
+        document.getElementById('userInfo').innerHTML = `<span class="text-gray-400 font-bold">ADMIN | ₹${SETTINGS.adminBalance}</span>`;
+        ['btn3','btn4','btn5','btn6','btn8'].forEach(id=>document.getElementById(id).classList.remove('hidden'));
+        showTab('allRequests');
+    } else {
+        let balance = MEMBERS[currentUser]?.balance || 0;
+        let name = MEMBERS[currentUser]?.displayName || currentUser;
+        document.getElementById('userInfo').innerHTML = `<span class="text-gray-400">${name} | BAL: <span class="text-white font-bold">₹${balance}</span></span>`;
+        showTab('publicList');
+    }
+    updateSidebarBalance();
+}
+
+function logout(){
+    if(confirm("Logout korte chao?")){
+        location.reload();
+    }
+}
+
+function handleQRUpload(event){
+    let file = event.target.files[0];
+    let reader = new FileReader();
+    reader.onload = function(e){
+        uploadedQR = e.target.result;
+        document.getElementById('qrPreview').src = uploadedQR;
+        document.getElementById('qrPreview').classList.remove('hidden');
+    }
+    reader.readAsDataURL(file);
+}
+
+function showTab(tab){
+    toggleSidebar();
+    let c = document.getElementById('tabContent');
+    let tabMap = {userSubmit:'tab1', requestMoney:'tab7', myHistory:'tab2', publicList:'tab3', allRequests:'btn8'};
+    setActive(tabMap[tab]);
+
+    if(tab === 'requestMoney'){
+        let name = MEMBERS[currentUser]?.displayName || currentUser;
+        c.innerHTML = `<h2 class="text-3xl font-extrabold mb-2 glow-text">🙏 Request Money</h2><div class="card p-6 rounded-2xl"><label class="text-sm text-gray-500">Your Name</label><input value="${name}" readonly class="w-full p-4 rounded-xl mb-4 bg-[#050505]"><label class="text-sm text-gray-500">Amount Needed</label><input id="reqAmount" type="number" placeholder="₹ Amount" class="w-full p-4 rounded-xl mb-4"><label class="text-sm text-gray-500">Reason</label><textarea id="reqReason" placeholder="Why do you need money?" class="w-full p-4 rounded-xl mb-4 h-24"></textarea><label class="text-sm text-gray-500">UPI ID</label><input id="reqUPI" placeholder="yourupi@okicici" class="w-full p-4 rounded-xl mb-4"><label class="text-sm text-gray-500">QR Image Upload</label><input id="qrUpload" type="file" accept="image/*" class="w-full p-4 rounded-xl mb-4"><img id="qrPreview" class="qr hidden"><label class="text-sm text-gray-500 mb-2 block">Select Admin to Contact</label><div class="grid grid-cols-2 gap-3 mb-4"><button onclick="sendRequestToAdmin('8582992469')" class="btn-whatsapp p-4 rounded-xl font-semibold">📱 Admin 1<br>8582992469</button><button onclick="sendRequestToAdmin('9382941062')" class="btn-whatsapp p-4 rounded-xl font-semibold">📱 Admin 2<br>9382941062</button></div></div><div id="myRequests" class="mt-6"></div>`;
+        document.getElementById('qrUpload').addEventListener('change', handleQRUpload);
+        renderMyRequests();
+    }
+
+    if(tab === 'allRequests' && isAdmin){
+        let list = REQUESTS.length>0? REQUESTS.slice().reverse().map(r=>{let name = MEMBERS[r.memberKey]?.displayName || r.memberName;let statusColor = r.status==='pending'?'text-yellow-400':r.status==='approved'?'text-green-400':'text-red-400';let qrHtml = r.qr? `<img src="${r.qr}" class="qr">` : '';return `<div class="card p-5 rounded-2xl mb-4"><div class="flex justify-between mb-2"><p class="font-bold text-lg">${name}</p><p class="${statusColor} font-bold">${r.status.toUpperCase()}</p></div><p><b>Amount:</b> ₹${r.amount}</p><p><b>Reason:</b> ${r.reason}</p><p><b>UPI:</b> ${r.upi}</p>${qrHtml}<p class="text-sm text-gray-500"><b>Date:</b> ${r.date}</p>${r.status==='pending'? `<div class="grid grid-cols-2 gap-3 mt-4"><button onclick="approveAndAddBalance('${r.id}')" class="btn-green p-3 rounded-xl">✅ Add Balance</button><button onclick="approveAndPay('${r.id}')" class="btn-yellow p-3 rounded-xl">💰 Direct Pay</button></div><button onclick="rejectRequest('${r.id}')" class="btn-red w-full p-3 rounded-xl mt-2">❌ Reject</button>` : ''}</div>`}).join('') : "<p class='text-gray-500 text-center mt-10'>No requests yet</p>";
+        c.innerHTML = `<h2 class="text-3xl font-extrabold mb-6 glow-text">📥 Money Requests</h2>${list}`;
+    }
+
+    if(tab === 'userSubmit'){
+        if(!MEMBERS[currentUser]) MEMBERS[currentUser] = {balance:0, commission: SETTINGS.commission};
+        let balance = MEMBERS[currentUser].balance || 0;
+        let userComm = MEMBERS[currentUser].commission || SETTINGS.commission;
+        let name = MEMBERS[currentUser].displayName || currentUser;
+        c.innerHTML = `<h2 class="text-3xl font-extrabold mb-2 glow-text">💸 Submit Withdrawal</h2><div class="flex gap-4 mb-6"><div class="card p-4 rounded-2xl flex-1"><p class="text-sm text-gray-500">Your Balance</p><p class="text-2xl font-bold text-white">₹${balance}</p></div><div class="card p-4 rounded-2xl flex-1"><p class="text-sm text-gray-500">Your Commission</p><p class="text-2xl font-bold text-white">${userComm}%</p></div></div><div class="card p-6 rounded-2xl"><label class="text-sm text-gray-500">Member Name</label><input value="${name}" readonly class="w-full p-4 rounded-xl mb-4 bg-[#050505]"><label class="text-sm text-gray-500">Android ID</label><input id="androidId" placeholder="Enter Android ID" class="w-full p-4 rounded-xl mb-4"><label class="text-sm text-gray-500">Withdrawal Amount</label><input id="amount" type="number" placeholder="₹ Amount" class="w-full p-4 rounded-xl mb-4"><button onclick="submitPayment()" class="btn w-full p-4 rounded-xl font-bold text-white text-lg">Submit Request</button></div>`;
+    }
+
+    if(tab === 'myHistory'){
+        let myPayments = PAYMENTS.filter(p=>p.memberKey===currentUser).reverse();
+        let total = myPayments.reduce((sum,p)=>sum+parseInt(p.amount||0),0);
+        let list = myPayments.length>0? myPayments.map(p=>`<div class="card p-5 rounded-2xl mb-4 border-l-4 border-[#333]"><div class="flex justify-between mb-2"><p><b>Date:</b> ${p.date}</p><p class="text-white font-bold text-xl">₹${p.amount}</p></div><p><b>Android ID:</b> ${p.androidId}</p><p class="text-sm text-gray-500">+₹${p.commissionAmt} Commission @${p.commission}%</p></div>`).join('') : "<p class='text-gray-500 text-center mt-10'>No history yet</p>";
+        c.innerHTML = `<h2 class="text-3xl font-extrabold mb-2 glow-text">📜 My History</h2><p class="text-white mb-6 text-xl">Total Withdrawn: ₹${total}</p>${list}`;
+    }
+
+    if(tab === 'publicList'){
+        let list = PAYMENTS.length>0? PAYMENTS.slice().reverse().map(p=>{let memberName = MEMBERS[p.memberKey]?.displayName || p.memberName || p.memberKey;return `<div class="card p-5 rounded-2xl mb-4 flex justify-between items-center"><p class="font-bold text-lg">${memberName}</p><p class="text-white font-extrabold text-2xl">₹${p.amount}</p></div>`}).join('') : "<p class='text-gray-500 text-center mt-10'>No withdrawals yet</p>";
+        c.innerHTML = `<h2 class="text-3xl font-extrabold mb-6 glow-text">📢 Public Withdrawal List</h2>${list}`;
+    }
+
+    if(tab === 'allMembers' && isAdmin){
+        let memberOptions = Object.keys(MEMBERS).map(key=>{let name = MEMBERS[key].displayName || key;return `<option value="${key}">${name}</option>`}).join('');
+        c.innerHTML = `<h2 class="text-3xl font-extrabold mb-6 glow-text">📊 All Members Withdrawal</h2><div class="card p-6 rounded-2xl mb-6"><div class="grid md:grid-cols-2 gap-5"><div><label class="text-sm text-gray-500">Filter by Member</label><select id="filterMember" class="w-full p-4 rounded-xl mt-2" onchange="renderAllMembers()"><option value="">All Members</option>${memberOptions}</select></div><div><label class="text-sm text-gray-500">Filter by Date</label><input id="filterDate" type="date" class="w-full p-4 rounded-xl mt-2" onchange="renderAllMembers()"></div></div></div><div id="allMembersList"></div>`;
+        renderAllMembers();
+    }
+
+    if(tab === 'membersHistory' && isAdmin){
+        let list = Object.keys(MEMBERS).length>0? Object.keys(MEMBERS).map(key=>{let member = MEMBERS[key];let name = member.displayName || key;let total = PAYMENTS.filter(p=>p.memberKey===key).reduce((sum,p)=>sum+parseInt(p.amount||0),0);let balance = member.balance || 0;let comm = member.commission || SETTINGS.commission;return `<div class="card p-6 rounded-2xl mb-5"><div class="flex justify-between mb-3"><div><p class="font-bold text-xl">${name}</p><p class="text-sm text-gray-500">Key: ${key} | Commission: ${comm}%</p></div><p class="text-white">Bal: ₹${balance} | Total: ₹${total}</p></div><div class="grid grid-cols-4 gap-3"><button onclick="openBalanceModal('${key}', 'add')" class="btn-green text-sm px-2 py-3 rounded-xl">+ Add</button><button onclick="openBalanceModal('${key}', 'deduct')" class="btn-red text-sm px-2 py-3 rounded-xl">- Deduct</button><button onclick="openCommissionModal('${key}')" class="btn text-sm px-2 py-3 rounded-xl">% Set</button><button onclick="removeMember('${key}')" class="btn text-sm px-2 py-3 rounded-xl">🗑️</button></div></div>`}).join('') : "<p class='text-gray-500 text-center mt-10'>No members</p>";
+        c.innerHTML = `<h2 class="text-3xl font-extrabold mb-6 glow-text">👥 Members Hisab</h2>${list}`;
+    }
+
+    if(tab === 'createUser' && isAdmin){
+        c.innerHTML = `<h2 class="text-3xl font-extrabold mb-6 glow-text">➕ Add New Member</h2><div class="card p-6 rounded-2xl"><label class="text-sm text-gray-500">Display Name</label><input id="displayName" placeholder="Enter Member Name" class="w-full p-4 rounded-xl mb-4"><label class="text-sm text-gray-500">Login Key</label><input id="memberKey" placeholder="Enter Login Key" class="w-full p-4 rounded-xl mb-4"><button onclick="createMember()" class="btn w-full p-4 rounded-xl font-bold text-lg">Create Member</button><div id="newKey" class="mt-4"></div></div>`;
+    }
+
+    if(tab === 'settings' && isAdmin){
+        c.innerHTML = `<h2 class="text-3xl font-extrabold mb-6 glow-text">⚙️ Global Settings</h2><div class="card p-6 rounded-2xl mb-4"><label class="text-sm text-gray-500">Default Commission % for New Members</label><input id="commissionInput" type="number" value="${SETTINGS.commission}" class="w-full p-4 rounded-xl my-4"><label class="text-sm text-gray-500">Admin Balance</label><input id="adminBalInput" type="number" value="${SETTINGS.adminBalance}" class="w-full p-4 rounded-xl my-4"><button onclick="saveSettings()" class="btn w-full p-4 rounded-xl font-bold text-lg">Save Settings</button></div><div class="card p-6 rounded-2xl border-red-900"><h3 class="text-xl font-bold mb-2 text-red-400">Danger Zone</h3><p class="text-sm text-gray-500 mb-4">Sob payment history delete hoye jabe. Member balance thakbe.</p><button onclick="clearAllPayments()" class="btn-yellow w-full p-4 rounded-xl font-bold text-lg">🗑️ Clear All Payments</button></div>`;
+    }
+    updateSidebarBalance();
+}
+
+function sendRequestToAdmin(adminNumber){
+    let amount = document.getElementById('reqAmount').value;
+    let reason = document.getElementById('reqReason').value.trim();
+    let upi = document.getElementById('reqUPI').value.trim();
+    if(!amount ||!reason ||!upi ||!uploadedQR) return alert("Amount, Reason, UPI, QR Image sob lagbe");
+    let id = Date.now().toString();
+    let name = MEMBERS[currentUser].displayName || currentUser;
+    REQUESTS.push({id, memberKey: currentUser, memberName: name, amount, reason, upi, qr: uploadedQR, status: 'pending', date: new Date().toLocaleString(), admin: adminNumber});
+    saveData();
+    let msg = `🙏 Money Request\nName: ${name}\nAmount: ₹${amount}\nReason: ${reason}\nUPI: ${upi}`;
+    openWhatsApp(adminNumber, msg);
+    alert(`✅ Request sent to Admin`);
+    uploadedQR = "";
+    renderMyRequests();
+}
+
+function approveAndAddBalance(id){ let req = REQUESTS.find(r=>r.id===id); req.status='approved'; MEMBERS[req.memberKey].balance += parseInt(req.amount); saveData(); alert("Balance Added"); showTab('allRequests'); }
+function approveAndPay(id){ let req = REQUESTS.find(r=>r.id===id); if(SETTINGS.adminBalance < parseInt(req.amount)) return alert("Admin Balance kom ache"); SETTINGS.adminBalance -= parseInt(req.amount); req.status='approved'; MEMBERS[req.memberKey].balance += parseInt(req.amount); saveData(); alert("Paid from Admin Balance"); showTab('allRequests'); }
+function rejectRequest(id){ let req = REQUESTS.find(r=>r.id===id); req.status='rejected'; saveData(); showTab('allRequests'); }
+
+function renderMyRequests(){ let myReq = REQUESTS.filter(r=>r.memberKey===currentUser).reverse(); let list = myReq.length>0? myReq.map(r=>`<div class="card p-4 rounded-xl mb-3"><p>₹${r.amount} - ${r.status}</p><p class="text-sm">${r.reason}</p></div>`).join('') : ""; if(document.getElementById('myRequests')) document.getElementById('myRequests').innerHTML = list; }
+
+function submitPayment(){
+    let androidId = document.getElementById('androidId').value.trim();
+    let amount = parseInt(document.getElementById('amount').value);
+    if(!androidId ||!amount) return alert("Android ID and Amount fill koro");
+    let userComm = MEMBERS[currentUser].commission || SETTINGS.commission;
+    let commissionAmt = Math.floor((amount * userComm) / 100);
+    MEMBERS[currentUser].balance += commissionAmt;
+    PAYMENTS.push({memberKey: currentUser, memberName: MEMBERS[currentUser].displayName, androidId, amount, commission: userComm, commissionAmt, date: new Date().toLocaleString()});
+    saveData();
+    alert(`✅ Submitted! +₹${commissionAmt} added to balance`);
+    openDashboard();
+}
+
+function renderAllMembers(){
+    let memberFilter = document.getElementById('filterMember')?.value || "";
+    let dateFilter = document.getElementById('filterDate')?.value || "";
+    let filtered = PAYMENTS;
+    if(memberFilter) filtered = filtered.filter(p=>p.memberKey===memberFilter);
+    if(dateFilter) filtered = filtered.filter(p=>p.date.startsWith(dateFilter));
+    filtered.reverse();
+    let total = filtered.reduce((sum,p)=>sum+parseInt(p.amount||0),0);
+    let list = filtered.length>0? filtered.map(p=>{let memberName = MEMBERS[p.memberKey]?.displayName || p.memberName;return `<div class="card p-5 rounded-2xl mb-4"><div class="flex justify-between"><p class="font-bold">${memberName}</p><p class="font-bold text-white">₹${p.amount}</p></div><p class="text-sm text-gray-500">${p.date}</p></div>`}).join('') : "No data";
+    document.getElementById('allMembersList').innerHTML = `<p class="text-2xl font-bold mb-4">Total: ₹${total}</p>` + list;
+}
+
+function createMember(){
+    let displayName = document.getElementById('displayName').value.trim();
+    let memberKey = document.getElementById('memberKey').value.trim();
+    if(!displayName ||!memberKey) return alert("Name and Key lagbe");
+    if(MEMBERS[memberKey]) return alert("Key already ache");
+    MEMBERS[memberKey] = {displayName: displayName, balance: 0, commission: SETTINGS.commission};
+    saveData();
+    document.getElementById('newKey').innerHTML = `<p class="text-green-500">✅ Created!</p><p>Name: ${displayName}</p><p class="font-bold">Key: ${memberKey}</p>`;
+}
+
+function openCommissionModal(key){
+    let name = MEMBERS[key].displayName || key;
+    let comm = prompt(`${name} er Commission % set koro\nCurrent: ${MEMBERS[key].commission || SETTINGS.commission}%`);
+    if(comm === null) return;
+    MEMBERS[key].commission = parseInt(comm);
+    saveData();
+    alert(`Commission ${comm}% set holo`);
+    showTab('membersHistory');
+}
+
+function openBalanceModal(key, type){ let amt = prompt("Amount:"); if(!amt) return; if(type==='add') MEMBERS[key].balance += parseInt(amt); else MEMBERS[key].balance -= parseInt(amt); saveData(); showTab('membersHistory'); }
+function removeMember(key){ if(confirm("Member delete korbe?")){ delete MEMBERS[key]; saveData(); showTab('membersHistory'); } }
+function saveSettings(){ let comm = parseInt(document.getElementById('commissionInput').value); let adminBal = parseInt(document.getElementById('adminBalInput').value); SETTINGS.commission = comm; SETTINGS.adminBalance = adminBal; saveData(); alert("Settings Saved"); openDashboard(); }
+function clearAllPayments(){ if(confirm("Sob payment delete hobe. Sure?")){ PAYMENTS = []; REQUESTS = []; saveData(); alert("Cleared"); showTab('settings'); } }
+</script>
+</body>
+</html>
